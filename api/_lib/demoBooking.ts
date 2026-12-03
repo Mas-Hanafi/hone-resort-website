@@ -19,14 +19,29 @@ export interface DemoBooking {
   email: string | null;
   catatan: string | null;
   voucher: string | null;
+  voucher_kode: string | null;
+  diskon: number;
   diskon_voucher: number;
   subtotal_kamar: number;
-  addons: { kode: string; nama: string; harga: number; qty: number; subtotal: number }[];
+  rincian: { tanggal: string; harga: number }[];
+  addons: { kode: string; nama: string; satuan: string; harga: number; qty: number; subtotal: number }[];
   total_addons: number;
+  pajak: number;
+  pajak_persen: number;
+  jam_checkin: string;
+  jam_checkout: string;
   total: number;
   sumber: 'web';
   expires_at: string;
+  bayar_sampai: string;
   paid_at: string | null;
+  bukti: {
+    invoice: string;
+    dibayar_pada: string | null;
+    metode: string;
+    penyedia: string;
+    email_ada: boolean;
+  } | null;
   pg_ref: string | null;
   pg_payload: Record<string, unknown> | null;
   precheckin: Record<string, unknown> | null;
@@ -42,11 +57,11 @@ const DEMO_ROOMS = [
 ];
 
 const DEMO_ADDONS = [
-  { kode: 'extra_bed', nama: 'Extra Bed + Sarapan', harga: 350000, satuan: 'malam', maks_qty: 2, batas_hari: 0, kuota_hari: null },
-  { kode: 'floating_breakfast', nama: 'Floating Breakfast (2 pax)', harga: 250000, satuan: 'paket', maks_qty: 4, batas_hari: 0, kuota_hari: 5 },
-  { kode: 'romantic_dinner', nama: 'Romantic Coastal Dinner', harga: 750000, satuan: 'paket', maks_qty: 2, batas_hari: 2, kuota_hari: 3 },
-  { kode: 'rooftop_bbq', nama: 'Private Rooftop BBQ', harga: 550000, satuan: 'paket', maks_qty: 2, batas_hari: 1, kuota_hari: 3 },
-  { kode: 'jeep_adventure', nama: 'H One Coastal Jeep Adventure', harga: 650000, satuan: 'trip', maks_qty: 3, batas_hari: 0, kuota_hari: 4 },
+  { kode: 'extra_bed', nama: 'Extra Bed + Sarapan', harga: 350000, satuan: 'malam', per_malam: true, maks: 2, min_hari: 0, kuota_harian: null },
+  { kode: 'floating_breakfast', nama: 'Floating Breakfast (2 pax)', harga: 250000, satuan: 'paket', per_malam: false, maks: 4, min_hari: 0, kuota_harian: 5 },
+  { kode: 'romantic_dinner', nama: 'Romantic Coastal Dinner', harga: 750000, satuan: 'paket', per_malam: false, maks: 2, min_hari: 2, kuota_harian: 3 },
+  { kode: 'rooftop_bbq', nama: 'Private Rooftop BBQ', harga: 550000, satuan: 'paket', per_malam: false, maks: 2, min_hari: 1, kuota_harian: 3 },
+  { kode: 'jeep_adventure', nama: 'H One Coastal Jeep Adventure', harga: 650000, satuan: 'trip', per_malam: false, maks: 3, min_hari: 0, kuota_harian: 4 },
 ];
 
 const DEMO_VOUCHERS: Record<string, { tipe: 'persen' | 'nominal'; nilai: number; minMalam: number }> = {
@@ -138,14 +153,20 @@ function roomStock(room: (typeof DEMO_ROOMS)[number], isoDate: string): number {
 
 export function demoSetting() {
   return {
+    pajak_persen: 10,
+    pajak_termasuk: true,
     jam_checkin: '14:00:00',
     jam_checkout: '12:00:00',
     whatsapp: '628112840900',
     hold_web_menit: 30,
     min_malam_default: 1,
     maks_malam_default: 14,
+    jendela_bulan: 4,
     jendela_hari: 180,
-    kamar: DEMO_ROOMS.map(r => ({ code: r.code, nama: r.nama, unit: r.unit, tampil_web: true })),
+    kapasitas_kamar: 2,
+    extra_bed_maks: 2,
+    kebijakan_pembatalan: 'Pembayaran reservasi online bersifat non-refundable. Perubahan tanggal dapat diajukan H-7 sesuai ketersediaan kamar.',
+    kamar: DEMO_ROOMS.map(r => ({ kode: r.code, nama: r.nama, unit: r.unit, tampil_web: true })),
     addons: DEMO_ADDONS,
     aturan: [],
     demo_mode: true,
@@ -157,7 +178,18 @@ export function demoAvailability(from: string, to: string) {
   const endInclusive = new Date(`${to}T00:00:00Z`);
   endInclusive.setUTCDate(endInclusive.getUTCDate() + 1);
   const dates = dateList(from, endInclusive.toISOString().slice(0, 10));
-  const rows: { tanggal: string; room_code: string; harga: number; sisa: number; terjual: number; libur: boolean }[] = [];
+  const rows: {
+    tanggal: string;
+    room_code: string;
+    harga: number;
+    harga_normal: number | null;
+    sisa: number;
+    terjual: number;
+    min_malam: number | null;
+    tutup_checkin: boolean;
+    tutup_checkout: boolean;
+    libur: boolean;
+  }[] = [];
   for (const tanggal of dates) {
     const dow = new Date(`${tanggal}T00:00:00Z`).getUTCDay();
     for (const r of DEMO_ROOMS) {
@@ -166,8 +198,12 @@ export function demoAvailability(from: string, to: string) {
         tanggal,
         room_code: r.code,
         harga: nightRate(r, tanggal),
+        harga_normal: null,
         sisa,
         terjual: Math.max(0, r.unit - sisa),
+        min_malam: null,
+        tutup_checkin: false,
+        tutup_checkout: false,
         libur: dow === 0 || dow === 6,
       });
     }
@@ -208,15 +244,18 @@ export function demoQuote(roomCode: string, checkin: string, checkout: string, q
     malam: nights.length,
     jumlah_kamar: jumlah,
     per_malam: perMalam,
+    rincian: perMalam.map(m => ({ tanggal: m.tanggal, harga: m.harga })),
     subtotal,
-    voucher: appliedVoucher,
+    voucher: appliedVoucher ? { kode: appliedVoucher, diskon: diskonVoucher } : null,
+    voucher_kode: appliedVoucher,
+    diskon: diskonVoucher,
     diskon_voucher: diskonVoucher,
     total: Math.max(0, subtotal - diskonVoucher),
   };
 }
 
 export function demoAddonSisa() {
-  return Object.fromEntries(DEMO_ADDONS.filter(a => a.kuota_hari !== null).map(a => [a.kode, a.kuota_hari]));
+  return Object.fromEntries(DEMO_ADDONS.filter(a => a.kuota_harian !== null).map(a => [a.kode, a.kuota_harian]));
 }
 
 export function demoCreateBooking(req: VercelRequest, res: VercelResponse, body: Record<string, any>) {
@@ -235,16 +274,19 @@ export function demoCreateBooking(req: VercelRequest, res: VercelResponse, body:
   const addons = reqAddons
     .map((a: any) => {
       const def = DEMO_ADDONS.find(d => d.kode === a?.kode);
-      const qty = Math.max(0, Math.min(def?.maks_qty ?? 5, Math.floor(Number(a?.qty) || 0)));
+      const qty = Math.max(0, Math.min(def?.maks ?? 5, Math.floor(Number(a?.qty) || 0)));
       if (!def || qty <= 0) return null;
-      const mult = def.satuan === 'malam' ? q.malam : 1;
-      return { kode: def.kode, nama: def.nama, harga: def.harga, qty, subtotal: def.harga * qty * mult };
+      const mult = def.per_malam ? q.malam : 1;
+      return { kode: def.kode, nama: def.nama, satuan: def.satuan, harga: def.harga, qty, subtotal: def.harga * qty * mult };
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);
   const totalAddons = addons.reduce((s, a) => s + a.subtotal, 0);
+  const grandTotal = q.total + totalAddons;
+  const pajak = Math.round(grandTotal - grandTotal / 1.1);
 
   const kode = `HON-${randomBytes(5).toString('hex').toUpperCase()}`;
   const expiresAt = new Date(Date.now() + 30 * 60_000).toISOString();
+  const payUntil = new Date(Date.now() + 15 * 60_000).toISOString();
   const booking: DemoBooking = {
     kode,
     status: 'menunggu_bayar',
@@ -259,15 +301,24 @@ export function demoCreateBooking(req: VercelRequest, res: VercelResponse, body:
     wa,
     email: body.email ? String(body.email).trim().slice(0, 160) : null,
     catatan: body.catatan ? String(body.catatan).trim().slice(0, 1000) : null,
-    voucher: q.voucher,
+    voucher: q.voucher_kode,
+    voucher_kode: q.voucher_kode,
+    diskon: q.diskon_voucher,
     diskon_voucher: q.diskon_voucher,
     subtotal_kamar: q.subtotal,
+    rincian: q.rincian,
     addons,
     total_addons: totalAddons,
-    total: q.total + totalAddons,
+    pajak,
+    pajak_persen: 10,
+    jam_checkin: '14:00:00',
+    jam_checkout: '12:00:00',
+    total: grandTotal,
     sumber: 'web',
     expires_at: expiresAt,
+    bayar_sampai: payUntil,
     paid_at: null,
+    bukti: null,
     pg_ref: `INV-${kode}`,
     pg_payload: null,
     precheckin: null,

@@ -132,10 +132,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (req.method === 'POST') {
           if (b.status === 'menunggu_bayar') {
             const paid = req.body?.hasil === 'lunas';
+            const paidAt = paid ? new Date().toISOString() : null;
             const updated = {
               ...b,
               status: paid ? ('lunas' as const) : ('batal' as const),
-              paid_at: paid ? new Date().toISOString() : null,
+              paid_at: paidAt,
+              bukti: paid
+                ? {
+                    invoice: b.pg_ref ?? `INV-${b.kode}`,
+                    dibayar_pada: paidAt,
+                    metode: 'Simulasi Pembayaran Demo (QRIS / Virtual Account)',
+                    penyedia: 'mock',
+                    email_ada: Boolean(b.email),
+                  }
+                : null,
               pg_payload: { mock: true, hasil: paid ? 'lunas' : 'batal' },
             };
             saveDemoBooking(res, updated);
