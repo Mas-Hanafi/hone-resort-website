@@ -1,10 +1,45 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { demoEngineEnabled } from './_lib/db.js';
+
+function demoPricelistPeriods() {
+  const year = new Date().getUTCFullYear();
+  return [
+    {
+      label: 'Weekday Rate (Minggu – Kamis)',
+      tag: 'WEEKDAY',
+      minCheckIn: `${year}-01-01`,
+      maxCheckIn: `${year + 1}-12-31`,
+      sup_sv: 1300000,
+      sup_gv: 1260000,
+      dlx_sv: 1450000,
+      dlx_gv: 1350000,
+      suite_sv: 2250000,
+      checkInDates: [],
+    },
+    {
+      label: 'Weekend & Libur (Jumat – Sabtu)',
+      tag: 'WEEKEND',
+      minCheckIn: `${year}-01-01`,
+      maxCheckIn: `${year + 1}-12-31`,
+      sup_sv: 1550000,
+      sup_gv: 1490000,
+      dlx_sv: 1750000,
+      dlx_gv: 1650000,
+      suite_sv: 2850000,
+      checkInDates: [],
+    },
+  ];
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SUPABASE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
 
   if (!SUPABASE_URL || !SUPABASE_KEY) {
+    if (demoEngineEnabled()) {
+      res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=60');
+      return res.status(200).json(demoPricelistPeriods());
+    }
     return res.status(500).json({ error: 'Supabase env not configured' });
   }
 
