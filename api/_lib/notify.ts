@@ -1,5 +1,5 @@
 // Booking emails via Resend. Without RESEND_API_KEY this only logs, so the flow works before an email account exists.
-// hone.example has no mailboxes (no MX), so replies go to BOOKING_EMAIL_REPLY_TO, a real inbox.
+// Set BOOKING_EMAIL_REPLY_TO to route guest replies to the reservations inbox.
 import { rpc } from './db.js';
 
 const rupiah = (n: number) => 'Rp' + Number(n).toLocaleString('id-ID');
@@ -10,9 +10,9 @@ const waktu = (iso: string) => new Date(iso).toLocaleString('id-ID', { day: 'num
 // where the guest's status / receipt page lives for this deployment
 export function siteUrl(): string {
   if (process.env.PUBLIC_SITE_URL) return process.env.PUBLIC_SITE_URL.replace(/\/$/, '');
-  if (process.env.VERCEL_ENV === 'production') return 'https://www.hone.example';
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/^https?:\/\//i, '').replace(/\/$/, '')}`;
   if (process.env.VERCEL_BRANCH_URL) return `https://${process.env.VERCEL_BRANCH_URL}`;
-  return 'http://localhost:5173';
+  return 'https://hone-resort-website.vercel.app';
 }
 
 // same label as private.metode_bayar() in the DB (receipt page + admin)
@@ -30,7 +30,7 @@ export function metodeBayar(p: any): string | null {
 
 async function send(to: string, subject: string, html: string) {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.BOOKING_EMAIL_FROM || 'H One Resort <reservasi@hone.example>';
+  const from = process.env.BOOKING_EMAIL_FROM || 'H One Resort <reservasi@hone-resort.id>';
   const replyTo = process.env.BOOKING_EMAIL_REPLY_TO;
   if (!key) { console.log(`[notify] (email off) to=${to} subject="${subject}"`); return; }
   const res = await fetch('https://api.resend.com/emails', {
@@ -55,7 +55,7 @@ export async function notifyPaid(b: any) {
   const malam = Math.round((new Date(b.checkout).getTime() - new Date(b.checkin).getTime()) / 864e5);
   const metode = metodeBayar(b.pg_payload);
   const link = `${siteUrl()}/booking/${encodeURIComponent(b.kode)}`;
-  const wa = String(s?.whatsapp || '6280000000000').replace(/\D/g, '');
+  const wa = String(s?.whatsapp || '628112840900').replace(/\D/g, '');
 
   const detail = `
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-top:1px solid #eee">
@@ -98,7 +98,7 @@ export async function notifyPaid(b: any) {
           <p style="margin:0;font-size:13px;line-height:1.7;color:#404040">Kami menantikan kedatangan Anda.<br>Hormat kami,<br><b>Tim Reservasi H One Resort</b></p>
         </td></tr>
         <tr><td style="background:#fafafa;padding:16px 28px;font-size:11px;line-height:1.6;color:#8a8a8a;text-align:center">
-          H One Resort · Pantai Contoh, Desa Contoh, Kecamatan Contoh, Kabupaten Contoh, Provinsi Contoh<br>
+          H One Resort · Pantai Senja, Tepus, Gunungkidul, DI Yogyakarta<br>
           Email ini dikirim otomatis setelah pembayaran booking ${esc(b.kode)}.
         </td></tr>
       </table>

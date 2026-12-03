@@ -15,11 +15,10 @@ import { alternatives, type NightOf } from '../stay';
 import RoomAlternatives from '../components/RoomAlternatives';
 import { lacak, sesi } from '../lacak';
 
-const WA_NUMBER = '6280000000000';
+const WA_NUMBER = '628112840900';
 // same rule as private.wa_valid (DB): Indonesian mobile 08/62/+62, or + country code abroad
 const waValid = (v: string) => { const s = v.replace(/[\s().-]/g, ''); return /^(\+?62|0)8\d{8,12}$/.test(s) || (/^\+[1-9]\d{7,14}$/.test(s) && !s.startsWith('+62')); };
-// Room types come from admin "Kamar" (booking setting `kamar`); this list is only the first-paint fallback.
-// ponytail: module-level list replaced in place once the setting loads, so every helper below stays a plain function.
+// Room types come from admin "Kamar" (booking setting `kamar`); this list is the initial paint fallback.
 const ROOMS: { code: string; name: string; unit?: number }[] = [
   { code: 'sup_sv', name: 'Superior Sea View', unit: 7 },
   { code: 'sup_gv', name: 'Superior Garden View', unit: 9 },
@@ -821,7 +820,7 @@ function BuktiIsi({ b }: { b: any }) {
       <div className="flex items-start justify-between gap-4 border-b border-neutral-200 pb-4">
         <div>
           <img src="/email-logo.png" alt="H One Resort" className="h-16 w-auto" />
-          <p className="text-[11px] text-neutral-500 mt-2">Pantai Contoh, Kecamatan Contoh, Kabupaten Contoh, Provinsi Contoh</p>
+          <p className="text-[11px] text-neutral-500 mt-2">Pantai Senja, Tepus, Gunungkidul, DI Yogyakarta</p>
         </div>
         <span className="shrink-0 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold tracking-[0.15em] uppercase px-3 py-1">{tr('Lunas', 'Paid')}</span>
       </div>
@@ -947,9 +946,9 @@ function BuktiCetak({ b }: { b: any }) {
         <p className="font-serif text-center text-[#8A6D00] tracking-[0.3em] text-[11px]">The Luxury of Nature</p>
         <div className="mt-[5mm] h-px bg-[#D4AF37]/60" />
         <div className="mt-[3mm] flex justify-between text-[9px] text-neutral-500">
-          <span>Pantai Contoh, Kecamatan Contoh, Kabupaten Contoh, Provinsi Contoh</span>
+          <span>Pantai Senja, Tepus, Gunungkidul, DI Yogyakarta</span>
           <span>WhatsApp {wa}</span>
-          <span>www.hone.example</span>
+          <span>hone-resort-website.vercel.app</span>
         </div>
       </footer>
     </div>

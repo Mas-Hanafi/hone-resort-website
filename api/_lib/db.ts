@@ -41,16 +41,56 @@ export function secret(): string {
   return s;
 }
 
+// Resolve canonical site base URL without trusting arbitrary spoofed Host headers.
 export function baseUrl(req: VercelRequest): string {
-  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, '');
-  const host = String(req.headers.host || '');
-  const proto = (req.headers['x-forwarded-proto'] as string) || (/^(localhost|127\.)/.test(host) ? 'http' : 'https');
-  return `${proto}://${host}`;
+  const configured = (process.env.APP_URL || process.env.PUBLIC_SITE_URL || '').trim();
+  if (configured && /^https?:\/\//i.test(configured)) return configured.replace(/\/$/, '');
+  if (process.env.VERCEL_ENV === 'production' && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/^https?:\/\//i, '').replace(/\/$/, '')}`;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL.replace(/^https?:\/\//i, '').replace(/\/$/, '')}`;
+  }
+  const host = String(req.headers.host || '').trim();
+  if (/^(localhost|127\.0\.0\.1)(:\d{1,5})?$/i.test(host)) return `http://${host}`;
+  if (/^[a-z0-9-]+\.vercel\.app$/i.test(host)) return `https://${host}`;
+  throw new RpcError('CONFIG', 500, 'APP_URL belum di-set');
 }
 
 // The booking engine stays dark on production until BOOKING_ENGINE=on is set there.
 export function engineEnabled(): boolean {
-  return process.env.BOOKING_ENGINE === 'on';
+  return process.env.BOOKING_ENGINE === 'on' || demoEngineEnabled();
+}
+
+// Self-contained demo booking mode: active ONLY when explicitly enabled and no real Supabase URL is configured.
+export function demoEngineEnabled(): boolean {
+  return process.env.DEMO_BOOKING_ENGINE === 'on' && !process.env.SUPABASE_URL;
+}
+
+// Lightweight per-IP sliding-window rate limiter to protect public booking & tracking routes.
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+export function clientIp(req: VercelRequest): string {
+  const fwd = req.headers['x-forwarded-for'];
+  const raw = Array.isArray(fwd) ? fwd[0] : fwd;
+  if (raw) return raw.split(',')[0].trim().slice(0, 64);
+  const realIp = req.headers['x-real-ip'];
+  return (Array.isArray(realIp) ? realIp[0] : realIp || 'unknown').slice(0, 64);
+}
+
+export function enforceRateLimit(req: VercelRequest, scope: string, maxRequests: number, windowMs: number): void {
+  const now = Date.now();
+  const key = `${scope}:${clientIp(req)}`;
+  const entry = rateBuckets.get(key);
+  if (!entry || entry.resetAt <= now) {
+    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    if (rateBuckets.size > 2000) {
+      for (const [k, v] of rateBuckets) if (v.resetAt <= now) rateBuckets.delete(k);
+    }
+    return;
+  }
+  if (entry.count >= maxRequests) throw new RpcError('RATE_LIMITED', 429);
+  entry.count += 1;
 }
 
 export function sendError(res: VercelResponse, err: unknown) {

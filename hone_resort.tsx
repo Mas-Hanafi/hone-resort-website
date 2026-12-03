@@ -169,8 +169,8 @@ type LangKey = 'id' | 'en';
 // LangSwitch restyled for the transparent (hero) nav
 const LANG_ON_DARK = '!bg-white/15 backdrop-blur-sm [&>button:not([aria-pressed=true])]:!text-white/80 [&>button:not([aria-pressed=true])]:hover:!text-white';
 // static fallback of the CMS hero subtitle (translated only while it still equals this default)
-const HERO_SUB_ID = 'Resort Private Pool di Pantai Contoh, Kabupaten Contoh — private, designed, and always intentional.';
-const HERO_SUB_EN = 'Private Pool Resort at H One Beach, Kabupaten Contoh — private, designed, and always intentional.';
+const HERO_SUB_ID = 'Resort Private Pool di Pantai Senja, Gunungkidul — private, designed, and always intentional.';
+const HERO_SUB_EN = 'Private Pool Resort at H One Beach, Gunungkidul — private, designed, and always intentional.';
 const ID_MONTHS_EN: Record<string, string> = { Januari: 'January', Februari: 'February', Maret: 'March', Mei: 'May', Juni: 'June', Juli: 'July', Agustus: 'August', Oktober: 'October', Desember: 'December' };
 const periodLabelFor = (label: string, lang: LangKey) =>
   lang === 'en' ? label.replace(/\b(Januari|Februari|Maret|Mei|Juni|Juli|Agustus|Oktober|Desember)\b/g, m => ID_MONTHS_EN[m]) : label;
@@ -472,7 +472,7 @@ const galleryFromRows = (rows: { url: string; kategori: string }[]): GalleryItem
   });
 };
 
-const WA_NUMBER = "6280000000000";
+const WA_NUMBER = "628112840900";
 // WA_NUMBER is digits only (country code first); the footer shows it formatted
 const formatWa = (n: string) => n.startsWith('62') ? `+62 ${n.slice(2, 5)}-${n.slice(5, 9)}-${n.slice(9)}` : n;
 const BOOKING_ENGINE = import.meta.env.VITE_BOOKING_ENGINE === 'on';
@@ -709,7 +709,7 @@ export default function App() {
   })();
   const isNotFound = activePage === 'notfound';
   const meta = (() => {
-    if (isNotFound) return { ...PAGE_META.home, title: 'Halaman Tidak Ditemukan | H One Resort', canonical: 'https://www.hone.example/' };
+    if (isNotFound) return { ...PAGE_META.home, title: 'Halaman Tidak Ditemukan | H One Resort', canonical: 'https://hone-resort-website.vercel.app/' };
     if (activePage === 'package-detail') {
       const expId = location.pathname.split('/experiences/')[1];
       const d = (packageDetails as Record<string, { title: string; description?: string; heroImg?: string }>)[expId];
@@ -717,7 +717,7 @@ export default function App() {
       return PAGE_META[`experiences-${expId}`] ?? {
         ...PAGE_META.home, title: `${d.title} | H One Resort`, ogTitle: `${d.title} | H One Resort`,
         description: (d.description ?? '').slice(0, 155), ogDescription: (d.description ?? '').slice(0, 155),
-        canonical: `https://www.hone.example/experiences/${expId}`, ogImage: d.heroImg || PAGE_META.home.ogImage, breadcrumbName: d.title,
+        canonical: `https://hone-resort-website.vercel.app/experiences/${expId}`, ogImage: d.heroImg || PAGE_META.home.ogImage, breadcrumbName: d.title,
       };
     }
     return PAGE_META[activePage] ?? PAGE_META.home;
@@ -1362,10 +1362,10 @@ export default function App() {
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
           "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.hone.example/" },
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://hone-resort-website.vercel.app/" },
             ...(activePage === 'package-detail'
               ? [
-                  { "@type": "ListItem", "position": 2, "name": "Signature Experiences", "item": "https://www.hone.example/" },
+                  { "@type": "ListItem", "position": 2, "name": "Signature Experiences", "item": "https://hone-resort-website.vercel.app/" },
                   { "@type": "ListItem", "position": 3, "name": meta.breadcrumbName, "item": meta.canonical }
                 ]
               : [{ "@type": "ListItem", "position": 2, "name": meta.breadcrumbName, "item": meta.canonical }]
@@ -1374,11 +1374,11 @@ export default function App() {
         })}</script>}
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
-          "@id": "https://www.hone.example/#organization",
+          "@id": "https://hone-resort-website.vercel.app/#organization",
           "@type": "Organization",
           "name": "H One Resort",
-          "url": "https://www.hone.example",
-          "logo": "https://www.hone.example/og-image.jpg",
+          "url": "https://hone-resort-website.vercel.app",
+          "logo": "https://hone-resort-website.vercel.app/og-image.jpg",
           "sameAs": [
             "https://www.instagram.com/honeresort/",
             "https://www.tiktok.com/@honeresort",
@@ -1389,20 +1389,20 @@ export default function App() {
           "@context": "https://schema.org",
           "@type": "ItemList",
           "name": "Kamar & Suite H One Resort",
-          "url": "https://www.hone.example/rooms",
+          "url": "https://hone-resort-website.vercel.app/rooms",
           "itemListElement": [
-            { "@type": "ListItem", "position": 1, "item": { "@type": "HotelRoom", "name": "Superior Sea View", "description": "Kamar 32m² dengan private pool dan pemandangan laut selatan langsung. 1 King Bed / Twin Bed.", "url": "https://www.hone.example/rooms", "image": "/img/rooms-1.webp", "floorSize": { "@type": "QuantitativeValue", "value": 32, "unitCode": "MTK" }, "amenityFeature": [{ "@type": "LocationFeatureSpecification", "name": "Private Pool", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Sea View", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Balcony", "value": true }], "offers": { "@type": "Offer", "priceCurrency": "IDR", "availability": "https://schema.org/InStock" } } },
-            { "@type": "ListItem", "position": 2, "item": { "@type": "HotelRoom", "name": "Superior Garden View", "description": "Kamar 32m² dengan private pool dikelilingi taman tropis. 1 King Bed / Twin Bed.", "url": "https://www.hone.example/rooms", "image": "/img/rooms-4.webp", "floorSize": { "@type": "QuantitativeValue", "value": 32, "unitCode": "MTK" }, "amenityFeature": [{ "@type": "LocationFeatureSpecification", "name": "Private Pool", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Garden View", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Balcony", "value": true }], "offers": { "@type": "Offer", "priceCurrency": "IDR", "availability": "https://schema.org/InStock" } } },
-            { "@type": "ListItem", "position": 3, "item": { "@type": "HotelRoom", "name": "Deluxe Sea View", "description": "Kamar 42m² dengan private pool dan panorama pesisir selatan tanpa hambatan. 1 King Bed / Twin Bed.", "url": "https://www.hone.example/rooms", "image": "/img/rooms-3.webp", "floorSize": { "@type": "QuantitativeValue", "value": 42, "unitCode": "MTK" }, "amenityFeature": [{ "@type": "LocationFeatureSpecification", "name": "Private Pool", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Sea View", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Balcony", "value": true }], "offers": { "@type": "Offer", "priceCurrency": "IDR", "availability": "https://schema.org/InStock" } } },
-            { "@type": "ListItem", "position": 4, "item": { "@type": "HotelRoom", "name": "Deluxe Garden View", "description": "Kamar 42m² dengan private pool dan pemandangan taman tropis. 1 King Bed / Twin Bed.", "url": "https://www.hone.example/rooms", "image": "/img/rooms-4.webp", "floorSize": { "@type": "QuantitativeValue", "value": 42, "unitCode": "MTK" }, "amenityFeature": [{ "@type": "LocationFeatureSpecification", "name": "Private Pool", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Garden View", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Balcony", "value": true }], "offers": { "@type": "Offer", "priceCurrency": "IDR", "availability": "https://schema.org/InStock" } } },
-            { "@type": "ListItem", "position": 5, "item": { "@type": "HotelRoom", "name": "Suite Sea View", "description": "Suite 65m² dengan Super King Bed, private pool, dan panorama laut selatan terluas di H One Resort.", "url": "https://www.hone.example/rooms", "image": "/img/rooms-3.webp", "floorSize": { "@type": "QuantitativeValue", "value": 65, "unitCode": "MTK" }, "amenityFeature": [{ "@type": "LocationFeatureSpecification", "name": "Private Pool", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Sea View", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Balcony", "value": true }], "offers": { "@type": "Offer", "priceCurrency": "IDR", "availability": "https://schema.org/InStock" } } }
+            { "@type": "ListItem", "position": 1, "item": { "@type": "HotelRoom", "name": "Superior Sea View", "description": "Kamar 32m² dengan private pool dan pemandangan laut selatan langsung. 1 King Bed / Twin Bed.", "url": "https://hone-resort-website.vercel.app/rooms", "image": "/img/rooms-1.webp", "floorSize": { "@type": "QuantitativeValue", "value": 32, "unitCode": "MTK" }, "amenityFeature": [{ "@type": "LocationFeatureSpecification", "name": "Private Pool", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Sea View", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Balcony", "value": true }], "offers": { "@type": "Offer", "priceCurrency": "IDR", "availability": "https://schema.org/InStock" } } },
+            { "@type": "ListItem", "position": 2, "item": { "@type": "HotelRoom", "name": "Superior Garden View", "description": "Kamar 32m² dengan private pool dikelilingi taman tropis. 1 King Bed / Twin Bed.", "url": "https://hone-resort-website.vercel.app/rooms", "image": "/img/rooms-4.webp", "floorSize": { "@type": "QuantitativeValue", "value": 32, "unitCode": "MTK" }, "amenityFeature": [{ "@type": "LocationFeatureSpecification", "name": "Private Pool", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Garden View", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Balcony", "value": true }], "offers": { "@type": "Offer", "priceCurrency": "IDR", "availability": "https://schema.org/InStock" } } },
+            { "@type": "ListItem", "position": 3, "item": { "@type": "HotelRoom", "name": "Deluxe Sea View", "description": "Kamar 42m² dengan private pool dan panorama pesisir selatan tanpa hambatan. 1 King Bed / Twin Bed.", "url": "https://hone-resort-website.vercel.app/rooms", "image": "/img/rooms-3.webp", "floorSize": { "@type": "QuantitativeValue", "value": 42, "unitCode": "MTK" }, "amenityFeature": [{ "@type": "LocationFeatureSpecification", "name": "Private Pool", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Sea View", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Balcony", "value": true }], "offers": { "@type": "Offer", "priceCurrency": "IDR", "availability": "https://schema.org/InStock" } } },
+            { "@type": "ListItem", "position": 4, "item": { "@type": "HotelRoom", "name": "Deluxe Garden View", "description": "Kamar 42m² dengan private pool dan pemandangan taman tropis. 1 King Bed / Twin Bed.", "url": "https://hone-resort-website.vercel.app/rooms", "image": "/img/rooms-4.webp", "floorSize": { "@type": "QuantitativeValue", "value": 42, "unitCode": "MTK" }, "amenityFeature": [{ "@type": "LocationFeatureSpecification", "name": "Private Pool", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Garden View", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Balcony", "value": true }], "offers": { "@type": "Offer", "priceCurrency": "IDR", "availability": "https://schema.org/InStock" } } },
+            { "@type": "ListItem", "position": 5, "item": { "@type": "HotelRoom", "name": "Suite Sea View", "description": "Suite 65m² dengan Super King Bed, private pool, dan panorama laut selatan terluas di H One Resort.", "url": "https://hone-resort-website.vercel.app/rooms", "image": "/img/rooms-3.webp", "floorSize": { "@type": "QuantitativeValue", "value": 65, "unitCode": "MTK" }, "amenityFeature": [{ "@type": "LocationFeatureSpecification", "name": "Private Pool", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Sea View", "value": true }, { "@type": "LocationFeatureSpecification", "name": "Balcony", "value": true }], "offers": { "@type": "Offer", "priceCurrency": "IDR", "availability": "https://schema.org/InStock" } } }
           ]
         })}</script>}
         {activePage === 'home' && <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "AggregateRating",
-          "@id": "https://www.hone.example/#aggregateRating",
-          "itemReviewed": { "@id": "https://www.hone.example/#hotel" },
+          "@id": "https://hone-resort-website.vercel.app/#aggregateRating",
+          "itemReviewed": { "@id": "https://hone-resort-website.vercel.app/#hotel" },
           "ratingValue": googleRating.rating.toFixed(1),
           "reviewCount": googleRating.total,
           "bestRating": "5",
@@ -1503,7 +1503,7 @@ export default function App() {
                 {isMobile ? (
                   <img
                     src="/img/rooms-1.webp"
-                    alt={tr('H One Resort — retret mewah pesisir di Pantai Contoh, Kabupaten Contoh', 'H One Resort — coastal luxury retreat at Pantai Contoh, Kabupaten Contoh')}
+                    alt={tr('H One Resort — retret mewah pesisir di Pantai Senja, Gunungkidul', 'H One Resort — coastal luxury retreat at Pantai Senja, Gunungkidul')}
                     fetchPriority="high"
                     decoding="sync"
                     width="828"
@@ -1513,13 +1513,13 @@ export default function App() {
                 ) : (
                   <video autoPlay loop muted playsInline preload="auto" width="1920" height="1080" poster="/img/rooms-1.webp" className="absolute inset-0 w-full h-full object-cover opacity-90 transition-opacity duration-1000">
                     <source src="/media/hero.mp4" type="video/mp4" />
-                    <p>{tr('H One Resort — retret mewah pesisir di Pantai Contoh, Kabupaten Contoh.', 'H One Resort — coastal luxury retreat at Pantai Contoh, Kabupaten Contoh.')}</p>
+                    <p>{tr('H One Resort — retret mewah pesisir di Pantai Senja, Gunungkidul.', 'H One Resort — coastal luxury retreat at Pantai Senja, Gunungkidul.')}</p>
                   </video>
                 )}
                 <div className="absolute inset-0 bg-neutral-900/40 pointer-events-none"></div>
               </div>
               <div className="relative z-10 text-center px-4 mt-[-15vh] text-white">
-                <h1 className="sr-only">H One Resort — Resort Private Pool di Pantai Contoh, Kabupaten Contoh, Kota Contoh</h1>
+                <h1 className="sr-only">H One Resort — Resort Private Pool di Pantai Senja, Gunungkidul, Yogyakarta</h1>
                 <WordReveal text={siteSettings.hero_judul} as="p" className="text-[clamp(1.1rem,4.5vw,3rem)] md:text-5xl font-serif font-bold mb-6 md:mb-8 leading-tight drop-shadow-2xl uppercase tracking-[0.1em] justify-center !flex-nowrap whitespace-nowrap text-[#D7AB1D]" />
                 <ScrollReveal variant="fadeUp" delay={0.4}>
                   <p className="text-[12px] md:text-sm text-neutral-100 mb-6 font-light tracking-[0.3em] uppercase drop-shadow-lg opacity-90 max-w-2xl mx-auto leading-relaxed px-4">
@@ -1725,18 +1725,18 @@ export default function App() {
             <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-24 items-center">
               <div>
                 <ScrollReveal variant="slideLeft" duration={1}>
-                  <p className="text-[#8A6D00] font-bold tracking-[0.4em] text-[10px] mb-4 md:mb-6 uppercase italic">Pantai Contoh · Kabupaten Contoh · Kota Contoh</p>
+                  <p className="text-[#8A6D00] font-bold tracking-[0.4em] text-[10px] mb-4 md:mb-6 uppercase italic">Pantai Senja · Gunungkidul · Yogyakarta</p>
                 </ScrollReveal>
                 <WordReveal text={tr('Sanctuary Pesisir Privat', 'Private Coastal Sanctuary')} as="h2" delay={0.2} stagger={0.07} className="text-xl md:text-2xl font-serif text-black mb-8 md:mb-10 uppercase tracking-wide leading-snug" />
                 <ScrollReveal variant="blur" delay={0.4} duration={1} className="text-neutral-500 font-light leading-loose space-y-6 text-justify text-sm md:text-base">
-                  <p>{tr('H One Resort adalah private coastal luxury retreat yang berdiri tepat di tepi pesisir selatan Kota Contoh — terintegrasi dalam kawasan Pantai Contoh, dengan arsitektur contemporary Mediterranean yang membiarkan alam berbicara lebih keras dari dindingnya.',
-                    'H One Resort is a private coastal luxury retreat standing right on the southern shore of Kota Contoh — set within the H One Beach area, with contemporary Mediterranean architecture that lets nature speak louder than its walls.')}</p>
+                  <p>{tr('H One Resort adalah private coastal luxury retreat yang berdiri tepat di tepi pesisir selatan Yogyakarta — terintegrasi dalam kawasan Pantai Senja, dengan arsitektur contemporary Mediterranean yang membiarkan alam berbicara lebih keras dari dindingnya.',
+                    'H One Resort is a private coastal luxury retreat standing right on the southern shore of Yogyakarta — set within the H One Beach area, with contemporary Mediterranean architecture that lets nature speak louder than its walls.')}</p>
                   <p>{tr('Ini bukan sekadar tempat menginap. Ini adalah undangan untuk kembali — ke ritme yang lebih lambat, ke momen yang lebih bermakna. Seluruh aspek resort dijalankan dengan satu prinsip yang tidak pernah berubah:',
                     'This is not merely a place to stay. It is an invitation to return — to a slower rhythm, to more meaningful moments. Every aspect of the resort is run on one principle that never changes:')} <strong><em>"Presence Without Intrusion" — Attentive, discreet, and always intentional.</em></strong></p>
                 </ScrollReveal>
               </div>
               <ScrollReveal variant="zoomIn" className="relative group overflow-hidden rounded-sm shadow-2xl">
-                <img loading="lazy" decoding="async" src={aboutImages[aboutImageIndex]} width="800" height="600" className="w-full aspect-[4/3] object-cover transition-transform duration-[1500ms] ease-out group-hover:scale-110" alt={tr('H One Resort — pemandangan kawasan resort di tepi Pantai Contoh, Kabupaten Contoh', 'H One Resort — view of the resort grounds on the shore of Pantai Contoh, Kabupaten Contoh')} />
+                <img loading="lazy" decoding="async" src={aboutImages[aboutImageIndex]} width="800" height="600" className="w-full aspect-[4/3] object-cover transition-transform duration-[1500ms] ease-out group-hover:scale-110" alt={tr('H One Resort — pemandangan kawasan resort di tepi Pantai Senja, Gunungkidul', 'H One Resort — view of the resort grounds on the shore of Pantai Senja, Gunungkidul')} />
                 <div className="absolute inset-0 flex items-center justify-between px-4 md:px-6 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                   <button aria-label={tr('Gambar sebelumnya', 'Previous image')} onClick={() => setAboutImageIndex((p) => (p - 1 + aboutImages.length) % aboutImages.length)} className="bg-black/30 md:bg-white/20 backdrop-blur-sm p-3 rounded-full text-white min-w-[48px] min-h-[48px] flex items-center justify-center touch-action-manipulation active:scale-95 transition-transform duration-100"><ChevronLeft/></button>
                   <button aria-label={tr('Gambar berikutnya', 'Next image')} onClick={() => setAboutImageIndex((p) => (p + 1) % aboutImages.length)} className="bg-black/30 md:bg-white/20 backdrop-blur-sm p-3 rounded-full text-white min-w-[48px] min-h-[48px] flex items-center justify-center touch-action-manipulation active:scale-95 transition-transform duration-100"><ChevronRight/></button>
@@ -1748,7 +1748,7 @@ export default function App() {
           <section id="rooms" className="bg-black py-20 md:py-32 overflow-hidden select-none">
             <div className="max-w-full px-4 lg:px-12">
               <ScrollReveal variant="fadeUp" className="text-center mb-16 md:mb-24">
-                <p className="text-[#D4AF37] font-bold tracking-[0.4em] text-[10px] mb-4 uppercase italic">Private Pool Villa · Pantai Contoh, Kabupaten Contoh</p>
+                <p className="text-[#D4AF37] font-bold tracking-[0.4em] text-[10px] mb-4 uppercase italic">Private Pool Villa · Pantai Senja, Gunungkidul</p>
                 <WordReveal text={tr('Sanctuary Privat Kami', 'Our Private Sanctuaries')} as="h2" delay={0.2} stagger={0.05} className="text-2xl md:text-4xl font-serif text-[#D7AB1D] tracking-wide justify-center" />
                 <div className="h-[1px] w-16 md:w-24 bg-[#D4AF37]/50 mx-auto mt-6 md:mt-8"></div>
               </ScrollReveal>
@@ -1870,14 +1870,14 @@ export default function App() {
                 <div className="flex items-start gap-4 mb-10 text-neutral-600 bg-neutral-50 p-6 rounded-sm border border-neutral-100">
                   <MapPin className="text-[#D4AF37] shrink-0 mt-1" size={20} />
                   <p className="text-sm leading-relaxed">
-                    {tr('Terletak strategis di kawasan Pantai Contoh, resor ini menawarkan akses mudah ke berbagai destinasi eksotis dengan tetap menjaga privasi mutlak Anda:',
+                    {tr('Terletak strategis di kawasan Pantai Senja, resor ini menawarkan akses mudah ke berbagai destinasi eksotis dengan tetap menjaga privasi mutlak Anda:',
                       'Ideally located in the H One Beach area, the resort offers easy access to a range of exotic destinations while preserving your complete privacy:')}<br/><br/>
-                    {siteSettings.alamat || 'Jl. Contoh No. 1, Kota Contoh, Provinsi Contoh 00000'}
+                    {siteSettings.alamat || 'Jl. Pantai Senja No. 18, Yogyakarta, DI Yogyakarta 00000'}
                   </p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-6">
                   <div className="space-y-4">
-                     {[ { name: "Pool KSP Sinar Jaya", dist: "0 km" }, { name: "Pool Jeep Wisata Pantai Contoh", dist: "0 km" }, { name: "H One", dist: "0 km" }, { name: "Pantai Contoh", dist: "0,1 km" }, { name: "On The Rock", dist: "0,2 km" } ].map((loc, i) => (
+                     {[ { name: "Pool KSP Sinar Jaya", dist: "0 km" }, { name: "Pool Jeep Wisata Pantai Senja", dist: "0 km" }, { name: "H One", dist: "0 km" }, { name: "Pantai Senja", dist: "0,1 km" }, { name: "On The Rock", dist: "0,2 km" } ].map((loc, i) => (
                         <div key={i} className="flex justify-between items-center border-b border-neutral-100 pb-3 min-h-[32px]">
                            <span className="text-[13px] font-medium text-neutral-700">{loc.name}</span>
                            <span className="text-[11px] font-bold tracking-widest text-[#8A6D00]">{lang === 'en' ? loc.dist.replace(',', '.') : loc.dist}</span>
@@ -2392,7 +2392,7 @@ export default function App() {
               <p className="text-[#8A6D00] font-bold tracking-[0.2em] text-[10px] md:text-[11px] mb-4 uppercase">H One Resort</p>
               <a href="https://maps.app.goo.gl/EXAMPLE" target="_blank" rel="noopener noreferrer" onClick={() => trackOutbound('google_maps', 'footer')} className="group cursor-pointer max-w-[300px] touch-action-manipulation focus-ring mb-6 md:mb-8 block">
                 <p className="text-[11px] md:text-[13px] font-sans font-medium text-neutral-800 leading-relaxed tracking-wide group-hover:text-[#D4AF37] transition-colors duration-200">
-                  {siteSettings.alamat || 'Jl. Contoh No. 1, Kota Contoh, Provinsi Contoh 00000'} <ArrowUpRight size={14} className="inline mb-0.5 ml-1 opacity-50 group-hover:opacity-100 transition-opacity" />
+                  {siteSettings.alamat || 'Jl. Pantai Senja No. 18, Yogyakarta, DI Yogyakarta 00000'} <ArrowUpRight size={14} className="inline mb-0.5 ml-1 opacity-50 group-hover:opacity-100 transition-opacity" />
                 </p>
               </a>
               <div className="text-[9px] md:text-[11px] font-medium tracking-[0.05em] text-neutral-500 flex flex-col gap-1.5 md:gap-2 max-w-[300px]">

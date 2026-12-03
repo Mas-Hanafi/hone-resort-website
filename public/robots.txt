@@ -4,4 +4,4 @@ Disallow: /api/
 Disallow: /checkout
 Disallow: /booking/
 
-Sitemap: https://www.hone.example/sitemap.xml
+Sitemap: https://hone-resort-website.vercel.app/sitemap.xml
